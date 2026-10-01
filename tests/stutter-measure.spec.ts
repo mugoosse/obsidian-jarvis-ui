@@ -3,7 +3,7 @@ import fs from 'fs'
 import path from 'path'
 
 /**
- * Stutter measurement harness — quantifies frame-pacing jank per graph pattern.
+ * Stutter measurement harness: quantifies frame-pacing jank per graph pattern.
  *
  * Not a pass/fail visual test: it drives the app through the scenarios where the
  * Natural pattern stutters (shape forming after a pattern switch, and manual
@@ -12,9 +12,9 @@ import path from 'path'
  *
  * Output: a comparison table on stdout + benchmarks/stutter-report.json.
  * The numbers to watch are p95/p99/max frame interval, longFrames and
- * stutterTimePct — NOT average FPS, which hides hitches.
+ * stutterTimePct, NOT average FPS, which hides hitches.
  *
- * Run (dev server must be up — see CLAUDE.md):
+ * Run (dev server must be up; see AGENTS.md):
  *   npx playwright test tests/stutter-measure.spec.ts --timeout 300000
  */
 
@@ -54,7 +54,7 @@ async function waitForGraphReady(page: Page) {
 }
 
 async function openSettings(page: Page) {
-  // Settings panel is open by default (persisted in localStorage) — only toggle if closed
+  // Settings panel is open by default (persisted in localStorage); only toggle if closed
   const shapeBtn = page.locator('button', { hasText: 'Natural' }).first()
   if (await shapeBtn.isVisible().catch(() => false)) return
   await page.locator('button', { hasText: '⚙' }).first().click()
@@ -77,10 +77,10 @@ async function stopCapture(page: Page): Promise<StutterReport> {
   return await page.evaluate(() => (window as unknown as StutterWindow).__stutter.stop())
 }
 
-// Continuous right-drag wiggle around the canvas centre — keeps the sim pinned+hot
+// Continuous right-drag wiggle around the canvas centre; keeps the sim pinned+hot
 // (moveNodes messages every mousemove) exactly like a user rearranging nodes.
 async function wiggleDrag(page: Page, durationMs: number) {
-  // Two canvases exist (main three.js scene + minimap) — target the WebGL one
+  // Two canvases exist (main three.js scene + minimap); target the WebGL one
   const box = await page.locator('canvas[data-engine^="three.js"]').boundingBox()
   if (!box) throw new Error('canvas not found')
   const cx = box.x + box.width / 2
@@ -125,7 +125,7 @@ test('measure frame stutter per pattern (forming + drag)', async ({ page }) => {
   const results: Record<string, StutterReport> = {}
 
   for (const pattern of PATTERNS) {
-    // Phase 1: shape forming — start capture, then switch so the capture spans
+    // Phase 1: shape forming: start capture, then switch so the capture spans
     // the worker re-init, position streaming and lerp convergence
     await startCapture(page)
     await switchPattern(page, pattern)
@@ -140,7 +140,7 @@ test('measure frame stutter per pattern (forming + drag)', async ({ page }) => {
     await page.waitForTimeout(1500) // let sim settle before next pattern
   }
 
-  // Idle baseline on the last pattern (Natural) — camera and sim at rest
+  // Idle baseline on the last pattern (Natural): camera and sim at rest
   await page.waitForTimeout(2000)
   await startCapture(page)
   await page.waitForTimeout(3000)
@@ -163,6 +163,6 @@ test('measure frame stutter per pattern (forming + drag)', async ({ page }) => {
   fs.writeFileSync(outPath, JSON.stringify({ capturedAt: new Date().toISOString(), results }, null, 2))
   console.log(`Report written to ${outPath}`)
 
-  // Sanity only — this spec measures, it does not gate
+  // Sanity only: this spec measures, it does not gate
   for (const r of Object.values(results)) expect(r.frames).toBeGreaterThan(0)
 })
